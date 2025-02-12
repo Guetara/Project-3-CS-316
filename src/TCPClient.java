@@ -13,12 +13,7 @@ public class TCPClient {
 
         int serverPort = Integer.parseInt(args[1]);
         Scanner keyboard = new Scanner(System.in);
-        System.out.println("Enter a command");
-        String command = keyboard.nextLine();
-
-        if(command.equals("De")) {
-
-        }
+        String fileName = keyboard.nextLine();
 
         SocketChannel channel = SocketChannel.open();
         channel.connect(new InetSocketAddress(args[0], serverPort));
