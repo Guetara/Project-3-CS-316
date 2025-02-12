@@ -11,8 +11,48 @@ public class TCPClient {
             System.out.println("Please provide <serverIP> and <serverPort>");
         }
 
-        int serverPort = Integer.parseInt(args[1]);
+        int command = 0;
         Scanner keyboard = new Scanner(System.in);
+        int serverPort = Integer.parseInt(args[1]);
+
+        while(command != 6)) {
+            System.out.println("""
+                    Enter one of the following numbers
+                    
+                    1. List all files
+                    2. Delete a file
+                    3. Rename a file
+                    4. Download a file
+                    5. Upload a file
+                    6. Exit
+                    """);
+            String userInput = keyboard.nextLine();
+
+            try {
+                command = Integer.parseInt(userInput);
+            } catch (NumberFormatException e) {
+                command = 0;
+            }
+
+            switch (command) {
+                case 1:
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                case 4:
+                    break;
+                case 5:
+                    break;
+                case 6:
+                    break;
+                default:
+                    System.out.println("Please enter a valid command number");
+            }
+
+        }
+
         String fileName = keyboard.nextLine();
 
         SocketChannel channel = SocketChannel.open();
