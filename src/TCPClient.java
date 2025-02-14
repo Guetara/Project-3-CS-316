@@ -15,7 +15,7 @@ public class TCPClient {
         Scanner keyboard = new Scanner(System.in);
         int serverPort = Integer.parseInt(args[1]);
 
-        while(command != 6)) {
+        while(command != 6) {
             System.out.println("""
                     Enter one of the following numbers
                     
@@ -33,9 +33,15 @@ public class TCPClient {
             } catch (NumberFormatException e) {
                 command = 0;
             }
+            SocketChannel channel = SocketChannel.open();
+            channel.connect(new InetSocketAddress(args[0], serverPort));
 
             switch (command) {
                 case 1:
+                    String header = "Li";
+                    ByteBuffer buffer = ByteBuffer.wrap(header.getBytes());
+                    channel.write(buffer);
+                    channel.shutdownOutput();
                     break;
                 case 2:
                     break;
@@ -52,6 +58,8 @@ public class TCPClient {
             }
 
         }
+
+        /*
 
         String fileName = keyboard.nextLine();
 
@@ -73,5 +81,7 @@ public class TCPClient {
         }
         fs.close();
         channel.close();
+
+         */
     }
 }

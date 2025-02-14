@@ -13,15 +13,15 @@ public class TCPServer {
 
         while(true) {
             SocketChannel serveChannel = listenChannel.accept();
-            ByteBuffer buffer = ByteBuffer.allocate(1024);
+            ByteBuffer buffer = ByteBuffer.allocate(2);
             int bytesRead = serveChannel.read(buffer);
             buffer.flip();
             byte[] a = new byte[bytesRead];
             buffer.get(a);
-            String fileName = new String(a);
-            System.out.println("File name: " + fileName);
-            File file = new File("ServerFiles/" + fileName);
+            String command = new String(a);
+            System.out.println(command);
 
+            /*
             if(!file.exists()) {
                 System.out.println("File doesn't exist");
             } else {
@@ -37,6 +37,8 @@ public class TCPServer {
                 }while(byteRead >= 0);
                 fc.close();
             }
+
+             */
             serveChannel.close();
         }
     }
