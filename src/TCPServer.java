@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
+import java.util.ArrayList;
 
 public class TCPServer {
     public static void main(String[] args) throws Exception {
@@ -19,7 +20,27 @@ public class TCPServer {
             byte[] a = new byte[bytesRead];
             buffer.get(a);
             String command = new String(a);
-            System.out.println(command);
+
+
+            switch(command) {
+                case "Li":
+                    String fileNameList = "";
+                    File folder = new File("ServerFiles");
+                    File[] listOfFiles = folder.listFiles();
+
+                    if (listOfFiles != null) {
+                        for (File file : listOfFiles) {
+                            if (file.isFile()) {
+                                fileNameList += file.getName() + "~";
+                            }
+                        }
+                    } else {
+                        System.out.println("The specified folder does not exist or is not a directory.");
+                    }
+                    ByteBuffer buffer1 = ByteBuffer.wrap(fileNameList.getBytes());
+
+
+            }
 
             /*
             if(!file.exists()) {

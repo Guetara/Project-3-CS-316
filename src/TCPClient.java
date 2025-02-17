@@ -42,6 +42,12 @@ public class TCPClient {
                     ByteBuffer buffer = ByteBuffer.wrap(header.getBytes());
                     channel.write(buffer);
                     channel.shutdownOutput();
+
+                    ByteBuffer buffer1 = ByteBuffer.allocate(1024);
+                    channel.read(buffer1);
+                    channel.close();
+
+
                     break;
                 case 2:
                     break;
