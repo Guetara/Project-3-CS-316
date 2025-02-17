@@ -1,3 +1,4 @@
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.net.InetSocketAddress;
@@ -5,6 +6,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
+import java.nio.file.Files;
 import java.util.ArrayList;
 
 public class TCPServer {
@@ -38,9 +40,28 @@ public class TCPServer {
                         System.out.println("The specified folder does not exist or is not a directory.");
                     }
                     ByteBuffer buffer1 = ByteBuffer.wrap(fileNameList.getBytes());
+                    serveChannel.write(buffer1);
+                    serveChannel.close();
+                case "De":
+                    byte[] b = new byte[bytesRead - 2];
+                    buffer.get(b);
+                    String fileName = new String(b);
 
 
-            }
+                    File fileToDelete = new File("ServerFiles/" + fileName);
+
+                    boolean deleted = fileToDelete.delete();
+
+                    String status;
+
+                    if (deleted) {
+                        status = "S";
+                    } else {
+                        status = "F";
+                    }
+                    ByteBuffer statusCode = ByteBuffer.wrap(status.getBytes());
+                    serveChannel.write(statusCode);
+                    serveChannel.close();
 
             /*
             if(!file.exists()) {

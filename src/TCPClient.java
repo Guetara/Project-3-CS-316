@@ -38,16 +38,24 @@ public class TCPClient {
 
             switch (command) {
                 case 1:
-                    String header = "Li";
-                    ByteBuffer buffer = ByteBuffer.wrap(header.getBytes());
+                    String listHeader = "Li";
+                    ByteBuffer buffer = ByteBuffer.wrap(listHeader.getBytes());
                     channel.write(buffer);
                     channel.shutdownOutput();
 
                     ByteBuffer buffer1 = ByteBuffer.allocate(1024);
                     channel.read(buffer1);
                     channel.close();
+                    listBuffer.flip();
+                    byte[] a = new byte[bytesRead];
+                    listBuffer.get(a);
+                    String initialString = new String(a);
+                    String[] listOfFileNames = initialString.split("~");
 
-
+                    for(String fileName : listOfFileNames) {
+                        System.out.println(fileName);
+                    }
+                    System.out.println();
                     break;
                 case 2:
                     break;
