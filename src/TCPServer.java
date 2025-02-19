@@ -44,6 +44,7 @@ public class TCPServer {
                     ByteBuffer buffer1 = ByteBuffer.wrap(fileNameList.getBytes());
                     serveChannel.write(buffer1);
                     serveChannel.close();
+                    break;
                 case "De":
                     byte[] b = new byte[bytesRead - 2];
                     buffer.get(b);
@@ -62,6 +63,7 @@ public class TCPServer {
                     statusCode = ByteBuffer.wrap(status.getBytes());
                     serveChannel.write(statusCode);
                     serveChannel.close();
+                    break;
                 case "Re":
                     byte[] c = new byte[bytesRead -2];
                     buffer.get(c);
@@ -85,6 +87,10 @@ public class TCPServer {
                     statusCode = ByteBuffer.wrap(status.getBytes());
                     serveChannel.write(statusCode);
                     serveChannel.close();
+                    break;
+                default:
+                    serveChannel.close();
+                    break;
 
             }
         }
