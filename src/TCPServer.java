@@ -22,6 +22,8 @@ public class TCPServer {
             byte[] a = new byte[2];
             buffer.get(a);
             String command = new String(a);
+            String status;
+            ByteBuffer statusCode;
 
 
             switch (command) {
@@ -41,6 +43,7 @@ public class TCPServer {
                     }
                     ByteBuffer buffer1 = ByteBuffer.wrap(fileNameList.getBytes());
                     serveChannel.write(buffer1);
+                    serveChannel.close();
                 case "De":
                     byte[] b = new byte[bytesRead - 2];
                     buffer.get(b);
@@ -51,36 +54,39 @@ public class TCPServer {
 
                     boolean deleted = fileToDelete.delete();
 
-                    String status;
-
                     if (deleted) {
                         status = "S";
                     } else {
                         status = "F";
                     }
-                    ByteBuffer statusCode = ByteBuffer.wrap(status.getBytes());
+                    statusCode = ByteBuffer.wrap(status.getBytes());
                     serveChannel.write(statusCode);
+                    serveChannel.close();
+                case "Re":
+                    byte[] c = new byte[bytesRead -2];
+                    buffer.get(c);
+                    String initialString = new String(c);
 
-            /*
-            if(!file.exists()) {
-                System.out.println("File doesn't exist");
-            } else {
-                FileInputStream fs = new FileInputStream(file);
-                FileChannel fc = fs.getChannel();
-                ByteBuffer fileContent = ByteBuffer.allocate(1024);
-                int byteRead = 0;
-                do {
-                    byteRead = fc.read(fileContent);
-                    fileContent.flip();
-                    serveChannel.write(fileContent);
-                    fileContent.clear();
-                }while(byteRead >= 0);
-                fc.close();
-            }
+                    String[] fileNameAndNewName = initialString.split("~");
+                    String fileToBeRenamed = fileNameAndNewName[0];
+                    String newName = fileNameAndNewName[1];
 
-             */
+                    File fileToRename = new File("ServerFiles/" + fileToBeRenamed);
+                    File renamedFile = new File("ServerFiles/" + newName);
+
+                    boolean renamed = fileToRename.renameTo(renamedFile);
+
+                    if(renamed) {
+                        status = "S";
+                    }
+                    else {
+                        status = "F";
+                    }
+                    statusCode = ByteBuffer.wrap(status.getBytes());
+                    serveChannel.write(statusCode);
+                    serveChannel.close();
+
             }
-            serveChannel.close();
         }
     }
 }

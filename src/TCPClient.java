@@ -36,6 +36,8 @@ public class TCPClient {
             SocketChannel channel = SocketChannel.open();
             channel.connect(new InetSocketAddress(args[0], serverPort));
             ByteBuffer bytesToServer;
+            ByteBuffer statusCode;
+            String statusString;
 
             switch (command) {
                 case 1:
@@ -65,13 +67,13 @@ public class TCPClient {
                     channel.write(bytesToServer);
                     channel.shutdownOutput();
 
-                    ByteBuffer statusCode = ByteBuffer.allocate(1);
+                    statusCode = ByteBuffer.allocate(1);
                     channel.read(statusCode);
                     channel.close();
                     statusCode.flip();
                     byte[] b = new byte[1];
                     statusCode.get(b);
-                    String statusString = new String(b);
+                    statusString = new String(b);
 
                     if(statusString.equals("S")) {
                         System.out.println("Delete successful");
@@ -82,6 +84,32 @@ public class TCPClient {
                     System.out.println();
                     break;
                 case 3:
+                    System.out.println("Please enter the file you wish to rename");
+                    String fileToBeRenamed = keyboard.nextLine();
+
+                    System.out.println("Please enter the new name of your file");
+                    String newName = keyboard.nextLine();
+
+                    String renameString = "Re" + fileToBeRenamed + "~" + newName;
+                    bytesToServer = ByteBuffer.wrap(renameString.getBytes());
+                    channel.write(bytesToServer);
+                    channel.shutdownOutput();
+
+                    statusCode = ByteBuffer.allocate(1);
+                    channel.read(statusCode);
+                    channel.close();
+                    statusCode.flip();
+                    byte[] c = new byte[1];
+                    statusCode.get(c);
+                    statusString = new String(c);
+
+                    if(statusString.equals("S")) {
+                        System.out.println("Rename successful");
+                    }
+                    else {
+                        System.out.println("Rename unsuccessful");
+                    }
+                    System.out.println();
                     break;
                 case 4:
                     break;
