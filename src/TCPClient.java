@@ -35,16 +35,17 @@ public class TCPClient {
             }
             SocketChannel channel = SocketChannel.open();
             channel.connect(new InetSocketAddress(args[0], serverPort));
+            ByteBuffer bytesToServer;
 
             switch (command) {
                 case 1:
                     String listHeader = "Li";
-                    ByteBuffer buffer = ByteBuffer.wrap(listHeader.getBytes());
-                    channel.write(buffer);
+                    bytesToServer = ByteBuffer.wrap(listHeader.getBytes());
+                    channel.write(bytesToServer);
                     channel.shutdownOutput();
 
-                    ByteBuffer buffer1 = ByteBuffer.allocate(1024);
-                    channel.read(buffer1);
+                    ByteBuffer listBuffer = ByteBuffer.allocate(1024);
+                    int bytesRead = channel.read(listBuffer);
                     channel.close();
                     listBuffer.flip();
                     byte[] a = new byte[bytesRead];
@@ -58,6 +59,27 @@ public class TCPClient {
                     System.out.println();
                     break;
                 case 2:
+                    System.out.println("Please enter the file you wish to delete");
+                    String deleteString = "De" + keyboard.nextLine();
+                    bytesToServer = ByteBuffer.wrap(deleteString.getBytes());
+                    channel.write(bytesToServer);
+                    channel.shutdownOutput();
+
+                    ByteBuffer statusCode = ByteBuffer.allocate(1);
+                    channel.read(statusCode);
+                    channel.close();
+                    statusCode.flip();
+                    byte[] b = new byte[1];
+                    statusCode.get(b);
+                    String statusString = new String(b);
+
+                    if(statusString.equals("S")) {
+                        System.out.println("Delete successful");
+                    }
+                    else {
+                        System.out.println("Delete unsuccessful");
+                    }
+                    System.out.println();
                     break;
                 case 3:
                     break;

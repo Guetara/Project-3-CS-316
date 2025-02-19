@@ -14,17 +14,17 @@ public class TCPServer {
         ServerSocketChannel listenChannel = ServerSocketChannel.open();
         listenChannel.bind(new InetSocketAddress(3000));
 
-        while(true) {
+        while (true) {
             SocketChannel serveChannel = listenChannel.accept();
-            ByteBuffer buffer = ByteBuffer.allocate(2);
+            ByteBuffer buffer = ByteBuffer.allocate(1024);
             int bytesRead = serveChannel.read(buffer);
             buffer.flip();
-            byte[] a = new byte[bytesRead];
+            byte[] a = new byte[2];
             buffer.get(a);
             String command = new String(a);
 
 
-            switch(command) {
+            switch (command) {
                 case "Li":
                     String fileNameList = "";
                     File folder = new File("ServerFiles");
@@ -41,7 +41,6 @@ public class TCPServer {
                     }
                     ByteBuffer buffer1 = ByteBuffer.wrap(fileNameList.getBytes());
                     serveChannel.write(buffer1);
-                    serveChannel.close();
                 case "De":
                     byte[] b = new byte[bytesRead - 2];
                     buffer.get(b);
@@ -61,7 +60,6 @@ public class TCPServer {
                     }
                     ByteBuffer statusCode = ByteBuffer.wrap(status.getBytes());
                     serveChannel.write(statusCode);
-                    serveChannel.close();
 
             /*
             if(!file.exists()) {
@@ -81,6 +79,7 @@ public class TCPServer {
             }
 
              */
+            }
             serveChannel.close();
         }
     }
