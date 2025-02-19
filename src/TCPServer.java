@@ -1,6 +1,7 @@
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -88,6 +89,40 @@ public class TCPServer {
                     serveChannel.write(statusCode);
                     serveChannel.close();
                     break;
+                case "Do":
+                    byte[] d = new byte[bytesRead - 2];
+                    buffer.get(d);
+                    String fileToDownloadName = new String(d);
+
+                    File fileToDownload = new File("ServerFiles/" + fileToDownloadName);
+                    FileInputStream fs = new FileInputStream(fileToDownload);
+                    FileChannel fc = fs.getChannel();
+                    ByteBuffer fileContent = ByteBuffer.allocate(1024);
+                    int byteRead = 0;
+                    do {
+                        byteRead = fc.read(fileContent);
+                        fileContent.flip();
+                        serveChannel.write(fileContent);
+                        fileContent.clear();
+                    }while(byteRead >= 0);
+                    fc.close();
+                    serveChannel.close();
+                    break;
+                case "Up":
+                    byte[] e = new byte[bytesRead - 2];
+                    buffer.get(e);
+                    String fileToUploadName = new String(e);
+
+                    FileOutputStream fs2 = new FileOutputStream("ServerFiles/" + fileToUploadName, true);
+                    FileChannel fc2 = fs2.getChannel();
+                    ByteBuffer fileContent2 = ByteBuffer.allocate(1024);
+                    while(serveChannel.read(fileContent2) >= 0) {
+                        fileContent2.flip();
+                        fc2.write(fileContent2);
+                        fileContent2.clear();
+                    }
+                    fs2.close();
+                    serveChannel.close();
                 default:
                     serveChannel.close();
                     break;

@@ -1,3 +1,5 @@
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
@@ -112,8 +114,48 @@ public class TCPClient {
                     System.out.println();
                     break;
                 case 4:
+                    System.out.println("Enter the file you wish to download: ");
+                    String fileToDownload = keyboard.nextLine();
+
+                    String downloadString = "Do" + fileToDownload;
+                    bytesToServer = ByteBuffer.wrap(downloadString.getBytes());
+                    channel.write(bytesToServer);
+                    channel.shutdownOutput();
+
+                    FileOutputStream fs = new FileOutputStream("ClientFiles/" + fileToDownload, true);
+                    FileChannel fc = fs.getChannel();
+                    ByteBuffer fileContent = ByteBuffer.allocate(1024);
+                    while(channel.read(fileContent) >= 0) {
+                        fileContent.flip();
+                        fc.write(fileContent);
+                        fileContent.clear();
+                    }
+                    fs.close();
+                    channel.close();
+                    System.out.println();
                     break;
                 case 5:
+                    System.out.println("Enter the file you wish to upload: ");
+                    String fileToUpload = keyboard.nextLine();
+
+                    String uploadString = "Up" + fileToUpload;
+                    bytesToServer = ByteBuffer.wrap(uploadString.getBytes());
+                    channel.write(bytesToServer);
+
+                    File uploadFile = new File("ClientFiles/" + fileToUpload);
+                    FileInputStream uploadFileStream = new FileInputStream(uploadFile);
+                    FileChannel uploadFileChannel = uploadFileStream.getChannel();
+                    ByteBuffer uploadFileContent = ByteBuffer.allocate(1024);
+                    int byteRead = 0;
+                    do {
+                        byteRead = uploadFileChannel.read(uploadFileContent);
+                        uploadFileContent.flip();
+                        channel.write(uploadFileContent);
+                        uploadFileContent.clear();
+                    }while(byteRead >= 0);
+                    channel.shutdownOutput();
+                    uploadFileChannel.close();
+                    channel.close();
                     break;
                 case 6:
                     break;
@@ -122,30 +164,5 @@ public class TCPClient {
             }
 
         }
-
-        /*
-
-        String fileName = keyboard.nextLine();
-
-        SocketChannel channel = SocketChannel.open();
-        channel.connect(new InetSocketAddress(args[0], serverPort));
-        ByteBuffer buffer = ByteBuffer.wrap(fileName.getBytes());
-        channel.write(buffer);
-        //Request to close the channel in the client to server direction
-        channel.shutdownOutput();
-
-        //TODO: receive the file content and save a local copy
-        FileOutputStream fs = new FileOutputStream("ClientFiles/" + fileName, true);
-        FileChannel fc = fs.getChannel();
-        ByteBuffer fileContent = ByteBuffer.allocate(1024);
-        while(channel.read(fileContent) >= 0) {
-            fileContent.flip();
-            fc.write(fileContent);
-            fileContent.clear();
-        }
-        fs.close();
-        channel.close();
-
-         */
     }
 }
