@@ -1,4 +1,3 @@
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -7,8 +6,6 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
-import java.nio.file.Files;
-import java.util.ArrayList;
 
 public class TCPServer {
     public static void main(String[] args) throws Exception {
@@ -122,7 +119,22 @@ public class TCPServer {
                         fileContent2.clear();
                     }
                     fs2.close();
+
+                    File testFile = new File("ServerFiles/" + fileToUploadName);
+
+                    boolean uploaded = testFile.exists();
+
+                    if(uploaded) {
+                        status = "S";
+                    }
+                    else {
+                        status = "F";
+                    }
+
+                    statusCode = ByteBuffer.wrap(status.getBytes());
+                    serveChannel.write(statusCode);
                     serveChannel.close();
+                    break;
                 default:
                     serveChannel.close();
                     break;

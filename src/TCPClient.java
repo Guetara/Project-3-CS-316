@@ -155,9 +155,25 @@ public class TCPClient {
                     }while(byteRead >= 0);
                     channel.shutdownOutput();
                     uploadFileChannel.close();
+
+                    statusCode = ByteBuffer.allocate(1);
+                    channel.read(statusCode);
                     channel.close();
+                    statusCode.flip();
+                    byte[] d = new byte[1];
+                    statusCode.get(d);
+                    statusString = new String(d);
+
+                    if(statusString.equals("S")) {
+                        System.out.println("Upload successful");
+                    }
+                    else {
+                        System.out.println("Upload unsuccessful");
+                    }
+                    System.out.println();
                     break;
                 case 6:
+                    channel.close();
                     break;
                 default:
                     System.out.println("Please enter a valid command number");
